@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Popstar-Steckbrief</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f9fb; min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PICK */
+  .pick-wrap { max-width: 480px; margin: 0 auto; padding: 40px 16px; }
+  .pick-wrap h1 { color: #028090; font-size: 24px; margin-bottom: 6px; }
+  .pick-wrap p { color: #555; font-size: 15px; margin-bottom: 28px; }
+  .artist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .artist-btn { background: #fff; border: 2px solid #028090; border-radius: 16px; padding: 22px 12px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .artist-btn:active { background: #D8EDEF; transform: scale(0.97); }
+  .artist-btn .em { font-size: 40px; display: block; margin-bottom: 8px; }
+  .artist-btn .nm { font-size: 15px; font-weight: 700; color: #1A1A2E; }
+  .artist-btn .sg { font-size: 12px; color: #028090; margin-top: 3px; }
+  .artist-btn .yt { display: inline-block; margin-top: 8px; background: #FF0000; color: #fff; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; text-decoration: none; }
+  .btn-yt { display: block; width: 100%; background: #FF0000; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 12px; cursor: pointer; }
+
+  /* FORM */
+  .form-wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  .form-header { background: #1A1A2E; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+  .form-header .hem { font-size: 40px; }
+  .form-header h1 { color: #fff; font-size: 18px; line-height: 1.3; }
+  .form-header .sub { color: #D8EDEF; font-size: 13px; margin-top: 3px; }
+  .progress-bar { background: #D8EDEF; border-radius: 99px; height: 6px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { background: #028090; height: 100%; border-radius: 99px; transition: width 0.3s; }
+  .step { display: none; }
+  .step.active { display: block; }
+  .step-label { font-size: 12px; font-weight: 700; color: #028090; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .step-q { font-size: 19px; font-weight: 700; color: #1A1A2E; margin-bottom: 6px; line-height: 1.3; }
+  .step-hint { font-size: 14px; color: #888; font-style: italic; margin-bottom: 14px; }
+  .input-area { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .input-row { margin-bottom: 14px; }
+  .input-row:last-child { margin-bottom: 0; }
+  .input-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; border-radius: 4px; padding: 2px 8px; margin-bottom: 6px; }
+  .input-tag.stich { background: #028090; }
+  .input-tag.satz { background: #1A1A2E; }
+  .input-hint { font-size: 13px; color: #aaa; font-style: italic; margin-bottom: 6px; }
+  textarea { width: 100%; border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-family: inherit; resize: none; outline: none; transition: border-color 0.2s; min-height: 44px; }
+  textarea:focus { border-color: #028090; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { background: #fff; border: 1.5px solid #028090; color: #028090; border-radius: 20px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .chip.selected { background: #028090; color: #fff; }
+  .chip:active { transform: scale(0.95); }
+  .wortbank { background: #D8EDEF; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+  .wb-title { font-size: 11px; font-weight: 700; color: #028090; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .wb-chip { display: inline-block; background: #fff; border: 1px solid #028090; color: #028090; border-radius: 20px; padding: 3px 11px; font-size: 12px; margin: 2px 3px; cursor: pointer; }
+  .wb-chip:active { background: #028090; color: #fff; }
+  .nav-btns { display: flex; gap: 10px; }
+  .btn-back { flex: 1; background: none; border: 1.5px solid #ccc; color: #555; border-radius: 10px; padding: 13px; font-size: 15px; cursor: pointer; }
+  .btn-next { flex: 2; background: #028090; color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .btn-next:active { background: #016d7a; }
+
+  /* POSTER */
+  .poster-wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  .poster-intro { text-align: center; margin-bottom: 20px; }
+  .poster-intro h2 { color: #028090; font-size: 20px; }
+  .poster-intro p { color: #666; font-size: 14px; margin-top: 4px; }
+  .poster-card { border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.15); margin-bottom: 24px; }
+  .poster-top { padding: 28px 24px 24px; display: flex; align-items: center; gap: 18px; }
+  .poster-big-em { font-size: 64px; line-height: 1; }
+  .poster-artist-name { font-size: 28px; font-weight: 900; color: #fff; line-height: 1.1; }
+  .poster-song { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+  .poster-badge { display: inline-block; background: rgba(255,255,255,0.25); border-radius: 20px; padding: 3px 12px; font-size: 12px; color: #fff; margin-top: 8px; }
+  .poster-body { background: #fff; padding: 20px 24px; }
+  .poster-row { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #f0f0f0; }
+  .poster-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .poster-row-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; color: #028090; }
+  .poster-row-stich { font-size: 22px; font-weight: 700; color: #1A1A2E; margin-bottom: 4px; }
+  .poster-row-satz { font-size: 15px; color: #444; line-height: 1.5; font-style: italic; }
+  .btn-present { width: 100%; background: #1A1A2E; color: #fff; border: none; border-radius: 12px; padding: 16px; font-size: 17px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+  .btn-present:active { background: #2d2d4e; }
+  .btn-new { width: 100%; background: none; border: 1.5px solid #028090; color: #028090; border-radius: 12px; padding: 14px; font-size: 15px; cursor: pointer; }
+
+  /* OVERLAY */
+  .overlay { display: none; position: fixed; inset: 0; background: #111; z-index: 100; overflow-y: auto; padding: 20px; }
+  .overlay.active { display: block; }
+  .overlay .poster-card { box-shadow: none; font-size: 130%; }
+  .overlay-close { position: fixed; top: 16px; right: 16px; background: rgba(255,255,255,0.15); color: #fff; border: none; border-radius: 50%; width: 48px; height: 48px; font-size: 24px; cursor: pointer; z-index: 101; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="screen-pick">
+  <div class="pick-wrap">
+    <h1>Popstar-Steckbrief</h1>
+    <p>Welche Gruppe seid ihr?</p>
+    <div class="artist-grid">
+      <div class="artist-btn" onclick="start('Taylor Swift','Shake It Off','E74C3C','c0392b')">
+        <span class="em">&#127928;</span><span class="nm">Taylor Swift</span><span class="sg">Shake It Off</span>
+        <a class="yt" href="https://www.youtube.com/watch?v=nfWlot6h_JM" target="_blank" onclick="event.stopPropagation()">&#9654; YouTube</a>
+      </div>
+      <div class="artist-btn" onclick="start('The Weeknd','Blinding Lights','6C3483','512E5F')">
+        <span class="em">&#127769;</span><span class="nm">The Weeknd</span><span class="sg">Blinding Lights</span>
+        <a class="yt" href="https://www.youtube.com/watch?v=4NRXx6U8ABQ" target="_blank" onclick="event.stopPropagation()">&#9654; YouTube</a>
+      </div>
+      <div class="artist-btn" onclick="start('Ariana Grande','7 Rings','C0A020','8a7016')">
+        <span class="em">&#128141;</span><span class="nm">Ariana Grande</span><span class="sg">7 Rings</span>
+        <a class="yt" href="https://www.youtube.com/watch?v=QYh6mYIJG2Y" target="_blank" onclick="event.stopPropagation()">&#9654; YouTube</a>
+      </div>
+      <div class="artist-btn" onclick="start('Bruno Mars','Uptown Funk','1A5276','154360')">
+        <span class="em">&#127930;</span><span class="nm">Bruno Mars</span><span class="sg">Uptown Funk</span>
+        <a class="yt" href="https://www.youtube.com/watch?v=OPf0YbXqDm0" target="_blank" onclick="event.stopPropagation()">&#9654; YouTube</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-form">
+  <div class="form-wrap">
+    <div class="form-header">
+      <div class="hem" id="fh-em"></div>
+      <div><h1 id="fh-name"></h1><div class="sub" id="fh-song"></div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:20%"></div></div>
+
+    <div class="step active" id="step-1">
+      <div class="step-label">Schritt 1 von 5</div>
+      <div class="step-q">Woher kommt <span class="aname"></span>?</div>
+      <div class="step-hint">Land oder Stadt &ndash; Stichwort reicht.</div>
+      <div class="input-area">
+        <div class="input-row">
+          <div class="input-tag stich">Stichwort</div>
+          <div class="input-hint">z.&thinsp;B. USA, Kanada, UK &hellip;</div>
+          <textarea id="f1a" rows="1" placeholder="Land / Stadt &hellip;"></textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-tag satz">Satz</div>
+          <div class="input-hint" id="hint1"></div>
+          <textarea id="f1b" rows="2" placeholder="Schreibt euren Satz &hellip;"></textarea>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goToPick()">&#8592; Zur&uuml;ck</button>
+        <button class="btn-next" onclick="go(2)">Weiter &#8594;</button>
+      </div>
+    </div>
+
+    <div class="step" id="step-2">
+      <div class="step-label">Schritt 2 von 5</div>
+      <div class="step-q">Welchen Stil hat die Musik?</div>
+      <div class="step-hint">W&auml;hlt ein Wort oder schreibt eins.</div>
+      <div class="chips">
+        <div class="chip" onclick="pick(this,'f2a')">Pop</div>
+        <div class="chip" onclick="pick(this,'f2a')">R&amp;B</div>
+        <div class="chip" onclick="pick(this,'f2a')">Dance</div>
+        <div class="chip" onclick="pick(this,'f2a')">Soul</div>
+        <div class="chip" onclick="pick(this,'f2a')">Hip-Hop</div>
+        <div class="chip" onclick="pick(this,'f2a')">Electro</div>
+      </div>
+      <div class="input-area">
+        <div class="input-row">
+          <div class="input-tag stich">Stichwort</div>
+          <textarea id="f2a" rows="1" placeholder="Genre / Stil &hellip;"></textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-tag satz">Satz</div>
+          <div class="input-hint">Die Musik klingt &hellip; weil &hellip;</div>
+          <textarea id="f2b" rows="2" placeholder="Schreibt euren Satz &hellip;"></textarea>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="go(1)">&#8592; Zur&uuml;ck</button>
+        <button class="btn-next" onclick="go(3)">Weiter &#8594;</button>
+      </div>
+    </div>
+
+    <div class="step" id="step-3">
+      <div class="step-label">Schritt 3 von 5</div>
+      <div class="step-q">Was h&ouml;rt ihr im Song?</div>
+      <div class="step-hint">H&ouml;rt den Song an &ndash; was f&auml;llt euch auf?</div>
+      <a class="btn-yt" id="yt-link" href="#" target="_blank">&#9654; Song auf YouTube anh&ouml;ren</a>
+      <div class="input-area">
+        <div class="input-row">
+          <div class="input-tag stich">Stichwort</div>
+          <div class="input-hint">Erster Eindruck &hellip;</div>
+          <textarea id="f3a" rows="1" placeholder="Was f&auml;llt auf?"></textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-tag satz">Satz</div>
+          <div class="input-hint">Der Song klingt &hellip; Man h&ouml;rt &hellip;</div>
+          <textarea id="f3b" rows="2" placeholder="Schreibt euren Satz &hellip;"></textarea>
+        </div>
+      </div>
+      <div class="wortbank">
+        <div class="wb-title">Wortbank &ndash; tippt auf ein Wort:</div>
+        <div id="wb3"></div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="go(2)">&#8592; Zur&uuml;ck</button>
+        <button class="btn-next" onclick="go(4)">Weiter &#8594;</button>
+      </div>
+    </div>
+
+    <div class="step" id="step-4">
+      <div class="step-label">Schritt 4 von 5</div>
+      <div class="step-q">Was ist ein besonderes Merkmal?</div>
+      <div class="step-hint">W&auml;hlt einen Begriff &ndash; dann erkl&auml;rt ihn.</div>
+      <div class="chips">
+        <div class="chip" onclick="pick(this,'f4a')">Hook</div>
+        <div class="chip" onclick="pick(this,'f4a')">Rhythmus</div>
+        <div class="chip" onclick="pick(this,'f4a')">Melodie</div>
+        <div class="chip" onclick="pick(this,'f4a')">Stimme</div>
+        <div class="chip" onclick="pick(this,'f4a')">Wiederholung</div>
+        <div class="chip" onclick="pick(this,'f4a')">Tempo</div>
+      </div>
+      <div class="input-area">
+        <div class="input-row">
+          <div class="input-tag stich">Stichwort</div>
+          <textarea id="f4a" rows="1" placeholder="Merkmal &hellip;"></textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-tag satz">Satz</div>
+          <div class="input-hint">Ein Merkmal ist &hellip; Das h&ouml;rt man, weil &hellip;</div>
+          <textarea id="f4b" rows="2" placeholder="Schreibt euren Satz &hellip;"></textarea>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="go(3)">&#8592; Zur&uuml;ck</button>
+        <button class="btn-next" onclick="go(5)">Weiter &#8594;</button>
+      </div>
+    </div>
+
+    <div class="step" id="step-5">
+      <div class="step-label">Schritt 5 von 5</div>
+      <div class="step-q">Wie wirkt der Song auf euch?</div>
+      <div class="step-hint">Daumen setzen &ndash; dann begr&uuml;nden.</div>
+      <div class="chips" id="wchips">
+        <div class="chip" onclick="setW(this,'Daumen hoch')">&#128077; Daumen hoch</div>
+        <div class="chip" onclick="setW(this,'Mittel')">&#128075; Mittel</div>
+        <div class="chip" onclick="setW(this,'Daumen runter')">&#128078; Daumen runter</div>
+      </div>
+      <div class="input-area">
+        <div class="input-row">
+          <div class="input-tag stich">Stichwort</div>
+          <textarea id="f5a" rows="1" placeholder="Eure Wahl &hellip;" readonly></textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-tag satz">Satz</div>
+          <div class="input-hint">Der Song wirkt &hellip; weil &hellip;</div>
+          <textarea id="f5b" rows="2" placeholder="Schreibt euren Satz &hellip;"></textarea>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="go(4)">&#8592; Zur&uuml;ck</button>
+        <button class="btn-next" onclick="buildPoster()">&#10003; Poster erstellen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-poster">
+  <div class="poster-wrap">
+    <div class="poster-intro">
+      <h2>&#127881; Euer Poster ist fertig!</h2>
+      <p>Tippt auf &bdquo;Vollbild&ldquo; um es der Klasse zu zeigen.</p>
+    </div>
+    <div class="poster-card" id="poster-card">
+      <div class="poster-top" id="poster-top">
+        <div class="poster-big-em" id="p-em"></div>
+        <div>
+          <div class="poster-artist-name" id="p-name"></div>
+          <div class="poster-song" id="p-song"></div>
+          <div class="poster-badge" id="p-wirkung"></div>
+        </div>
+      </div>
+      <div class="poster-body">
+        <div class="poster-row">
+          <div class="poster-row-label">&#128205; Herkunft</div>
+          <div class="poster-row-stich" id="p1a"></div>
+          <div class="poster-row-satz" id="p1b"></div>
+        </div>
+        <div class="poster-row">
+          <div class="poster-row-label">&#127925; Stil</div>
+          <div class="poster-row-stich" id="p2a"></div>
+          <div class="poster-row-satz" id="p2b"></div>
+        </div>
+        <div class="poster-row">
+          <div class="poster-row-label">&#127911; H&ouml;rimpuls</div>
+          <div class="poster-row-stich" id="p3a"></div>
+          <div class="poster-row-satz" id="p3b"></div>
+        </div>
+        <div class="poster-row">
+          <div class="poster-row-label">&#11088; Merkmal</div>
+          <div class="poster-row-stich" id="p4a"></div>
+          <div class="poster-row-satz" id="p4b"></div>
+        </div>
+        <div class="poster-row">
+          <div class="poster-row-label">&#128172; Wirkung</div>
+          <div class="poster-row-satz" id="p5b"></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-present" onclick="openOverlay()">&#9974; Vollbild &ndash; Klasse zeigen</button>
+    <button class="btn-new" onclick="goToPick()">&#8617; Neue Gruppe</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <button class="overlay-close" onclick="closeOverlay()">&#10005;</button>
+  <div id="overlay-inner"></div>
+</div>
+
+<script>
+var S = {};
+var words = ['Strophe','Refrain','Hook','Rhythmus','Melodie','Wirkung','Tempo','Lautst\u00e4rke','Wiederholung'];
+var emojis = {'Taylor Swift':'&#127928;','The Weeknd':'&#127769;','Ariana Grande':'&#128141;','Bruno Mars':'&#127930;'};
+var ytLinks = {
+  'Taylor Swift': 'https://www.youtube.com/watch?v=nfWlot6h_JM',
+  'The Weeknd':   'https://www.youtube.com/watch?v=4NRXx6U8ABQ',
+  'Ariana Grande':'https://www.youtube.com/watch?v=QYh6mYIJG2Y',
+  'Bruno Mars':   'https://www.youtube.com/watch?v=OPf0YbXqDm0'
+};
+
+function start(artist, song, c1, c2) {
+  S = {artist:artist, song:song, c1:c1, c2:c2};
+  document.getElementById('fh-em').innerHTML = emojis[artist];
+  document.getElementById('fh-name').textContent = artist;
+  document.getElementById('fh-song').textContent = 'H\u00f6rimpuls: ' + song;
+  document.querySelectorAll('.aname').forEach(function(el){ el.textContent = artist; });
+  document.getElementById('hint1').textContent = artist + ' kommt aus \u2026';
+  document.getElementById('yt-link').href = ytLinks[artist];
+  var wb = document.getElementById('wb3');
+  wb.innerHTML = words.map(function(w){ return '<span class="wb-chip" onclick="insertWord(\''+w+'\')">' + w + '</span>'; }).join('');
+  ['f1a','f1b','f2a','f2b','f3a','f3b','f4a','f4b','f5a','f5b'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+  go(1);
+  show('screen-form');
+}
+
+function go(n) {
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('step-'+n).classList.add('active');
+  document.getElementById('progress').style.width = (n*20)+'%';
+  window.scrollTo(0,0);
+}
+
+function pick(el, fid) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  var f = document.getElementById(fid);
+  f.value = el.textContent;
+  resize(f);
+}
+
+function setW(el, val) {
+  document.querySelectorAll('#wchips .chip').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  var f = document.getElementById('f5a');
+  f.value = val;
+  resize(f);
+}
+
+function insertWord(w) {
+  var f = document.getElementById('f3b');
+  var s = f.selectionStart;
+  f.value = f.value.slice(0,s) + w + f.value.slice(f.selectionEnd);
+  f.selectionStart = f.selectionEnd = s + w.length;
+  f.focus();
+  resize(f);
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+document.addEventListener('input', function(e){
+  if (e.target.tagName === 'TEXTAREA') resize(e.target);
+});
+
+function v(id) { return (document.getElementById(id).value||'').trim(); }
+
+function buildPoster() {
+  document.getElementById('p-em').innerHTML = emojis[S.artist];
+  document.getElementById('p-name').textContent = S.artist;
+  document.getElementById('p-song').textContent = '\u266a ' + S.song;
+  document.getElementById('p-wirkung').textContent = v('f5a') || '\u266a';
+  document.getElementById('poster-top').style.background = 'linear-gradient(135deg, #'+S.c1+', #'+S.c2+')';
+  document.getElementById('p1a').textContent = v('f1a');
+  document.getElementById('p1b').textContent = v('f1b');
+  document.getElementById('p2a').textContent = v('f2a');
+  document.getElementById('p2b').textContent = v('f2b');
+  document.getElementById('p3a').textContent = v('f3a');
+  document.getElementById('p3b').textContent = v('f3b');
+  document.getElementById('p4a').textContent = v('f4a');
+  document.getElementById('p4b').textContent = v('f4b');
+  document.getElementById('p5b').textContent = v('f5b');
+  show('screen-poster');
+  window.scrollTo(0,0);
+}
+
+function openOverlay() {
+  var clone = document.getElementById('poster-card').cloneNode(true);
+  clone.style.fontSize = '140%';
+  var inner = document.getElementById('overlay-inner');
+  inner.innerHTML = '';
+  inner.appendChild(clone);
+  document.getElementById('overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function goToPick() { show('screen-pick'); window.scrollTo(0,0); }
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
